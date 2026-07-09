@@ -1,0 +1,1203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>PawKeep — Pet Care Management</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet"/><script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<link rel="stylesheet" href="pawkeep.css"/>
+</head>
+<body>
+
+<!-- ── AUTH SCREEN ── -->
+<div class="auth-screen" id="auth-screen" aria-hidden="true">
+  <div class="auth-shell">
+    <section class="auth-visual">
+      <div class="auth-brand">
+        <div class="logo-icon">🐾</div>
+        <div>
+          <div class="logo-text">PawKeep</div>
+          <div class="logo-sub" style="color:rgba(255,255,255,0.7);">Pet Care Manager</div>
+        </div>
+      </div>
+      <div class="auth-hero">
+        <div class="auth-kicker">Practical pet care platform</div>
+        <h1>Manage appointments, vaccinations, and pet health in one place.</h1>
+        <p>Book vet visits after sign in, keep vaccinations current, store records, and schedule grooming. The app stays locked until the user signs in or signs up.</p>
+        <div class="auth-points">
+          <div class="auth-point"><strong>Login for booking</strong><span>Secure appointment booking and saved history for each pet.</span></div>
+          <div class="auth-point"><strong>Sign-in required</strong><span>No one can enter the app without authenticating first.</span></div>
+          <div class="auth-point"><strong>Vaccinations & records</strong><span>Track due dates, treatments, vitals, and follow-ups.</span></div>
+          <div class="auth-point"><strong>Real-life reminders</strong><span>Cover meds, vaccines, grooming, and routine care.</span></div>
+        </div>
+      </div>
+      <div class="auth-proof">
+        <div class="proof-chip">Vet booking</div>
+        <div class="proof-chip">Vaccination tracking</div>
+        <div class="proof-chip">Grooming schedules</div>
+        <div class="proof-chip">Medical history</div>
+      </div>
+    </section>
+    <section class="auth-form-panel">
+      <div class="auth-card">
+        <div class="auth-tabs">
+          <button class="auth-tab active" id="auth-tab-login" onclick="switchAuthPanel('login')">Login</button>
+          <button class="auth-tab" id="auth-tab-signup" onclick="switchAuthPanel('signup')">Sign Up</button>
+        </div>
+        <div class="auth-panel active" id="auth-panel-login">
+          <div class="auth-title">Welcome back</div>
+          <div class="auth-sub">Sign in to book appointments, save new records, and manage your pet care timeline.</div>
+          <div class="form-group" style="margin-top:20px;">
+            <label class="form-label">Email</label>
+            <input class="form-input" id="login-email" type="email" placeholder="you@example.com" autocomplete="email"/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Password</label>
+            <input class="form-input" id="login-password" type="password" placeholder="Your password" autocomplete="current-password"/>
+          </div>
+          <button class="btn btn-primary" style="width:100%;justify-content:center;" onclick="loginUser()">Login</button>
+          <div class="auth-link-row">
+            <button class="auth-link" type="button" onclick="openForgotPassword()">Forgot password?</button>
+          </div>
+          <div class="auth-mini">
+            <span class="badge badge-teal">Sign in required</span>
+            <span class="badge badge-violet">Appointment booking locked until login</span>
+          </div>
+          <div class="auth-foot">You cannot enter the app without signing in or signing up. All saved actions stay tied to your local browser session.</div>
+        </div>
+        <div class="auth-panel" id="auth-panel-signup">
+          <div class="auth-title">Create your account</div>
+          <div class="auth-sub">Sign up to start saving pet profiles, records, vaccinations, and appointment bookings.</div>
+          <div class="form-group" style="margin-top:20px;">
+            <label class="form-label">Full Name</label>
+            <input class="form-input" id="signup-name" type="text" placeholder="Your name" autocomplete="name"/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Email</label>
+            <input class="form-input" id="signup-email" type="email" placeholder="you@example.com" autocomplete="email"/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Password</label>
+            <input class="form-input" id="signup-password" type="password" placeholder="Create a password" autocomplete="new-password"/>
+          </div>
+          <button class="btn btn-primary" style="width:100%;justify-content:center;" onclick="signupUser()">Create account</button>
+          <div class="auth-mini">
+            <span class="badge badge-amber">Stores locally in this demo</span>
+            <span class="badge badge-sky">Fast booking after signup</span>
+          </div>
+          <div class="auth-foot">By signing up in this demo, your session is saved in the browser for practical presentation only.</div>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<!-- ── SIDEBAR ── -->
+<nav class="sidebar" id="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-icon">🐾</div>
+    <div>
+      <div class="logo-text">PawKeep</div>
+      <div class="logo-sub">Pet Care Manager</div>
+    </div>
+  </div>
+  <div class="sidebar-nav">
+    <div class="nav-section-label">Overview</div>
+    <div class="nav-item active" onclick="showPage('dashboard',this)">
+      <div class="nav-icon">🏠</div> Dashboard
+    </div>
+    <div class="nav-section-label">Management</div>
+    <div class="nav-item" onclick="showPage('pets',this)">
+      <div class="nav-icon">🐶</div> My Pets
+      <span class="nav-badge" id="pet-count-badge">3</span>
+    </div>
+    <div class="nav-item" onclick="showPage('appointments',this)">
+      <div class="nav-icon">📅</div> Appointments
+      <span class="nav-badge" id="appt-count-badge">2</span>
+    </div>
+    <div class="nav-item" onclick="showPage('health',this)">
+      <div class="nav-icon">💉</div> Health Records
+    </div>
+    <div class="nav-item" onclick="showPage('grooming',this)">
+      <div class="nav-icon">✂️</div> Grooming
+    </div>
+    <div class="nav-section-label">Tools</div>
+    <div class="nav-item" onclick="showPage('reminders',this)">
+      <div class="nav-icon">🔔</div> Reminders
+    </div>
+    <div class="nav-item" onclick="showPage('notifications',this)">
+      <div class="nav-icon">🔔</div> Notifications
+      <span class="nav-badge" id="notification-count-badge">0</span>
+    </div>
+    <div class="nav-item" onclick="showPage('activity',this)">
+      <div class="nav-icon">🕘</div> Activity
+    </div>
+  </div>
+  <div class="sidebar-footer">
+    <div class="user-card-wrap">
+      <div class="user-card" id="profile-card" onclick="toggleProfileMenu()" role="button" tabindex="0" aria-haspopup="menu" aria-expanded="false">
+        <div class="user-avatar">S</div>
+        <div>
+          <div class="user-name" id="sidebar-user-name">Not signed in</div>
+          <div class="user-role" id="sidebar-user-role">Locked</div>
+        </div>
+      </div>
+      <div class="profile-menu" id="profile-menu" role="menu" aria-label="Profile options">
+        <div class="profile-menu-label">Account</div>
+        <button class="profile-menu-item" type="button" onclick="openProfileSettings()">👤 Edit profile & settings</button>
+        <button class="profile-menu-item" type="button" onclick="toggleTheme()">🎨 Toggle theme</button>
+        <button class="profile-menu-item" type="button" onclick="openDataTools()">⇅ Import / Export data</button>
+        <button class="profile-menu-item" type="button" onclick="openAuthScreen('login')">🔄 Switch account</button>
+        <button class="profile-menu-item danger" type="button" onclick="signOut()">🚪 Log out</button>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- ── MAIN CONTENT ── -->
+<main class="main">
+
+<button class="mobile-menu-btn" id="mobile-menu-btn" type="button" onclick="toggleSidebar()" aria-label="Open menu">☰</button>
+<div class="sidebar-backdrop" id="sidebar-backdrop" onclick="closeSidebar()"></div>
+
+<div class="guest-banner" id="guest-banner">
+  <div>
+    <strong id="session-title">Sign in required</strong>
+    <span id="session-desc">You must log in or sign up before entering the app. Guest access is disabled.</span>
+  </div>
+  <div>
+    <button class="btn btn-ghost btn-sm" onclick="openAuthScreen('login')">Login</button>
+    <button class="btn btn-primary btn-sm" onclick="openAuthScreen('signup')">Sign Up</button>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════
+     DASHBOARD
+════════════════════════════════════════ -->
+<div class="page active" id="page-dashboard">
+  <div class="page-header fade-in">
+    <div>
+      <h1 class="page-title" id="dashboard-greeting">Good morning! 👋</h1>
+      <p class="page-sub">Here's everything happening with your pets today.</p>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-primary requires-auth" onclick="requireAuth('add a pet profile',()=>openModal('addPetModal'))">+ Add Pet</button>
+    </div>
+  </div>
+
+  <!-- Hero Banner -->
+  <div class="hero-banner fade-in fade-in-1">
+    <div class="hero-text">
+      <h2>2 appointments scheduled this week</h2>
+      <p>Rocky's vet checkup is tomorrow at 10:00 AM.<br>Luna's grooming session is on Friday at 2:00 PM.</p>
+      <button class="btn btn-primary btn-sm" style="margin-top:16px;" onclick="showPage('appointments',document.querySelector('.nav-item:nth-child(5)'))">View All Appointments</button>
+    </div>
+    <div class="hero-emojis">🐕 🐈 🐾</div>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats-grid fade-in fade-in-2">
+    <div class="stat-card teal">
+      <div class="stat-icon teal">🐾</div>
+      <div class="stat-val" id="dash-pet-count">3</div>
+      <div class="stat-label">Total Pets</div>
+      <span class="stat-change up">↑ Active & healthy</span>
+    </div>
+    <div class="stat-card amber">
+      <div class="stat-icon amber">📅</div>
+      <div class="stat-val" id="dash-appt-count">2</div>
+      <div class="stat-label">Upcoming Appointments</div>
+      <span class="stat-change up">This week</span>
+    </div>
+    <div class="stat-card rose">
+      <div class="stat-icon rose">💉</div>
+      <div class="stat-val">1</div>
+      <div class="stat-label">Vaccinations Due</div>
+      <span class="stat-change down">⚠ Action needed</span>
+    </div>
+    <div class="stat-card violet">
+      <div class="stat-icon violet">✂️</div>
+      <div class="stat-val">1</div>
+      <div class="stat-label">Grooming Scheduled</div>
+      <span class="stat-change up">This week</span>
+    </div>
+  </div>
+
+  <!-- Quick Actions -->
+  <h2 class="section-title" style="margin-bottom:14px;" class="fade-in">Quick Actions</h2>
+  <div class="quick-actions fade-in fade-in-3">
+    <div class="qa-card locked-action" onclick="requireAuth('add a pet profile',()=>openModal('addPetModal'))">
+      <div class="qa-icon">🐾</div>
+      <div class="qa-label">Add Pet</div>
+      <div class="qa-sub">Create new profile</div>
+    </div>
+    <div class="qa-card locked-action" onclick="requireAuth('book an appointment',()=>openModal('addApptModal'))">
+      <div class="qa-icon">📅</div>
+      <div class="qa-label">Book Appointment</div>
+      <div class="qa-sub">Vet or grooming</div>
+    </div>
+    <div class="qa-card locked-action" onclick="requireAuth('log a vaccination',()=>openModal('addVaxModal'))">
+      <div class="qa-icon">💉</div>
+      <div class="qa-label">Log Vaccination</div>
+      <div class="qa-sub">Track health history</div>
+    </div>
+    <div class="qa-card locked-action" onclick="requireAuth('set a reminder',()=>openModal('addReminderModal'))">
+      <div class="qa-icon">🔔</div>
+      <div class="qa-label">Set Reminder</div>
+      <div class="qa-sub">Never miss a thing</div>
+    </div>
+  </div>
+
+  <!-- Content Grid -->
+  <div class="grid-2 fade-in fade-in-4">
+    <!-- Upcoming Appointments -->
+    <div class="section-card">
+      <div class="section-head">
+        <span class="section-title">📅 Upcoming Appointments</span>
+        <button class="btn btn-ghost btn-sm" onclick="showPage('appointments',document.querySelectorAll('.nav-item')[3])">See all</button>
+      </div>
+      <div class="section-body" id="dash-appts-list">
+        <!-- rendered by JS -->
+      </div>
+    </div>
+
+    <!-- Health Alerts -->
+    <div class="section-card">
+      <div class="section-head">
+        <span class="section-title">⚕️ Health Alerts</span>
+        <span class="badge badge-rose">1 urgent</span>
+      </div>
+      <div class="section-body">
+        <div class="appt-item" style="border-left:3px solid var(--rose);">
+          <div class="appt-date-box" style="background:var(--rose-l);">
+            <span class="day" style="color:var(--rose);font-size:18px;">!</span>
+            <span class="month" style="color:var(--rose-d);">Due</span>
+          </div>
+          <div class="appt-info">
+            <div class="appt-title">Rabies Vaccine — Rocky</div>
+            <div class="appt-meta">Due this month · Last given 1 year ago</div>
+          </div>
+          <span class="appt-status status-overdue">Overdue</span>
+        </div>
+        <div class="appt-item" style="border-left:3px solid var(--amber);">
+          <div class="appt-date-box" style="background:var(--amber-l);">
+            <span class="day" style="color:var(--amber-d);font-size:18px;">~</span>
+            <span class="month" style="color:var(--amber-d);">Soon</span>
+          </div>
+          <div class="appt-info">
+            <div class="appt-title">Flea & Tick Treatment — Luna</div>
+            <div class="appt-meta">Due in 12 days · Monthly treatment</div>
+          </div>
+          <span class="appt-status status-today">Due Soon</span>
+        </div>
+        <div class="appt-item">
+          <div class="appt-date-box" style="background:#dcfce7;">
+            <span class="day" style="color:#16a34a;font-size:18px;">✓</span>
+            <span class="month" style="color:#16a34a;">OK</span>
+          </div>
+          <div class="appt-info">
+            <div class="appt-title">Annual Checkup — Buddy</div>
+            <div class="appt-meta">All clear · Next due in 8 months</div>
+          </div>
+          <span class="appt-status status-done">Healthy</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════
+     NOTIFICATIONS
+════════════════════════════════════════ -->
+<div class="page" id="page-notifications">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Notification Center</h1>
+      <p class="page-sub">Vaccines, appointments, and reminders that need attention.</p>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-ghost btn-sm" onclick="markNotificationsRead()">Mark all read</button>
+    </div>
+  </div>
+  <div class="section-card">
+    <div class="section-body">
+      <div id="notifications-list"><!-- JS --></div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════
+     ACTIVITY
+════════════════════════════════════════ -->
+<div class="page" id="page-activity">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Activity History</h1>
+      <p class="page-sub">A local audit trail of what changed in this app session.</p>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-ghost btn-sm" onclick="clearActivityHistory()">Clear history</button>
+    </div>
+  </div>
+  <div class="section-card">
+    <div class="section-body">
+      <div id="activity-list"><!-- JS --></div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════
+     MY PETS
+════════════════════════════════════════ -->
+<div class="page" id="page-pets">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">My Pets</h1>
+      <p class="page-sub">Manage profiles, records, and health history for all your pets.</p>
+    </div>
+    <div class="header-actions page-toolbar">
+      <input class="mini-input" type="text" placeholder="Search pets…" id="pet-search" oninput="filterPets()"/>
+      <select class="mini-select" id="pet-sort" onchange="filterPets()">
+        <option value="name">Sort: Name</option>
+        <option value="age">Sort: Age</option>
+        <option value="weight">Sort: Weight</option>
+      </select>
+      <button class="btn btn-primary requires-auth" onclick="requireAuth('add a pet profile',()=>openModal('addPetModal'))">+ Add Pet</button>
+    </div>
+  </div>
+
+  <div class="grid-3" id="pets-grid">
+    <!-- rendered by JS -->
+  </div>
+  <div class="empty-state" id="pets-empty" style="display:none;">
+    <div class="empty-icon">🐾</div>
+    <div class="empty-title">No pets added yet</div>
+    <div class="empty-desc">Add your first pet to start tracking their health and appointments.</div>
+    <button class="btn btn-primary requires-auth" style="margin-top:20px;" onclick="requireAuth('add a pet profile',()=>openModal('addPetModal'))">+ Add Pet</button>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════
+     APPOINTMENTS
+════════════════════════════════════════ -->
+<div class="page" id="page-appointments">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Appointments</h1>
+      <p class="page-sub">Schedule and manage vet visits and grooming sessions.</p>
+    </div>
+    <div class="header-actions page-toolbar">
+      <input class="mini-input" type="text" placeholder="Search appointments…" id="appt-search" oninput="renderAppointments()"/>
+      <select class="mini-select" id="appt-filter" onchange="renderAppointments()">
+        <option value="all">Filter: All</option>
+        <option value="upcoming">Upcoming</option>
+        <option value="done">Completed</option>
+        <option value="vet">Vet</option>
+        <option value="grooming">Grooming</option>
+      </select>
+      <select class="mini-select" id="appt-sort" onchange="renderAppointments()">
+        <option value="date">Sort: Date</option>
+        <option value="pet">Sort: Pet</option>
+        <option value="type">Sort: Type</option>
+      </select>
+      <button class="btn btn-ghost requires-auth" onclick="requireAuth('book an appointment',()=>openModal('addApptModal'))">+ Book Appointment</button>
+    </div>
+  </div>
+
+  <!-- Calendar Strip -->
+  <div class="section-card" style="margin-bottom:24px;">
+    <div class="section-head">
+      <span class="section-title">📆 July 2025</span>
+    </div>
+    <div class="section-body" style="padding-bottom:8px;">
+      <div class="cal-strip" id="cal-strip"></div>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab(this,'tab-all')">All</button>
+    <button class="tab-btn" onclick="switchTab(this,'tab-upcoming')">Upcoming</button>
+    <button class="tab-btn" onclick="switchTab(this,'tab-vet')">Vet</button>
+    <button class="tab-btn" onclick="switchTab(this,'tab-grooming-tab')">Grooming</button>
+    <button class="tab-btn" onclick="switchTab(this,'tab-done')">Completed</button>
+  </div>
+
+  <div class="section-card">
+    <div class="section-body">
+      <div class="tab-content active" id="tab-all">
+        <div id="appt-list-all"></div>
+      </div>
+      <div class="tab-content" id="tab-upcoming">
+        <div id="appt-list-upcoming"></div>
+      </div>
+      <div class="tab-content" id="tab-vet">
+        <div id="appt-list-vet"></div>
+      </div>
+      <div class="tab-content" id="tab-grooming-tab">
+        <div id="appt-list-grooming"></div>
+      </div>
+      <div class="tab-content" id="tab-done">
+        <div id="appt-list-done"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════
+     HEALTH RECORDS
+════════════════════════════════════════ -->
+<div class="page" id="page-health">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Health Records</h1>
+      <p class="page-sub">Track vaccinations, treatments, and full medical history.</p>
+    </div>
+    <div class="header-actions page-toolbar">
+      <input class="mini-input" type="text" placeholder="Search health records…" id="health-search" oninput="renderHealth()"/>
+      <select class="mini-select" id="health-sort" onchange="renderHealth()">
+        <option value="recent">Sort: Recent</option>
+        <option value="oldest">Sort: Oldest</option>
+        <option value="type">Sort: Type</option>
+      </select>
+      <button class="btn btn-ghost btn-sm requires-auth" onclick="requireAuth('log a vaccination',()=>openModal('addVaxModal'))">+ Log Vaccination</button>
+      <button class="btn btn-primary requires-auth" onclick="requireAuth('add a health record',()=>openModal('addHealthModal'))">+ Add Record</button>
+    </div>
+  </div>
+
+  <!-- Pet Selector -->
+  <div class="section-card" style="margin-bottom:24px;">
+    <div class="section-body" style="padding:16px 24px;">
+      <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;">
+        <span style="font-size:13px;font-weight:600;color:var(--muted);">Viewing records for:</span>
+        <div class="toggle-group" id="health-pet-selector"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <!-- Vaccination Status -->
+    <div class="section-card">
+      <div class="section-head">
+        <span class="section-title">💉 Vaccination Status</span>
+        <button class="btn btn-ghost btn-sm requires-auth" onclick="requireAuth('log a vaccination',()=>openModal('addVaxModal'))">+ Add</button>
+      </div>
+      <div class="section-body">
+        <div id="vax-list"><!-- JS --></div>
+      </div>
+    </div>
+
+    <!-- Health Timeline -->
+    <div class="section-card">
+      <div class="section-head">
+        <span class="section-title">📋 Health Timeline</span>
+      </div>
+      <div class="section-body">
+        <div class="timeline" id="health-timeline"><!-- JS --></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Weight & Vitals -->
+  <div class="section-card" style="margin-top:24px;">
+    <div class="section-head">
+      <span class="section-title">📊 Vitals & Weight History</span>
+      <button class="btn btn-ghost btn-sm requires-auth" onclick="requireAuth('log vitals',()=>openModal('addVitalModal'))">+ Log Vitals</button>
+    </div>
+    <div class="section-body">
+      <div id="vitals-table"><!-- JS --></div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════
+     GROOMING
+════════════════════════════════════════ -->
+<div class="page" id="page-grooming">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Grooming</h1>
+      <p class="page-sub">Book grooming sessions and track service history.</p>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="section-card">
+      <div class="section-head"><span class="section-title">✂️ Book a Session</span></div>
+      <div class="section-body">
+        <div class="form-group">
+          <label class="form-label">Select Pet <span>*</span></label>
+          <select class="form-select" id="groom-pet">
+            <option value="">— Choose pet —</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Services</label>
+          <div class="service-grid" id="service-grid">
+            <div class="service-card" onclick="toggleService(this)">
+              <div class="service-icon2">🛁</div>
+              <div class="service-name">Bath & Dry</div>
+              <div class="service-price">₹400</div>
+            </div>
+            <div class="service-card" onclick="toggleService(this)">
+              <div class="service-icon2">✂️</div>
+              <div class="service-name">Haircut</div>
+              <div class="service-price">₹350</div>
+            </div>
+            <div class="service-card" onclick="toggleService(this)">
+              <div class="service-icon2">💅</div>
+              <div class="service-name">Nail Trim</div>
+              <div class="service-price">₹150</div>
+            </div>
+            <div class="service-card" onclick="toggleService(this)">
+              <div class="service-icon2">👂</div>
+              <div class="service-name">Ear Cleaning</div>
+              <div class="service-price">₹120</div>
+            </div>
+            <div class="service-card" onclick="toggleService(this)">
+              <div class="service-icon2">🦷</div>
+              <div class="service-name">Teeth Brushing</div>
+              <div class="service-price">₹200</div>
+            </div>
+            <div class="service-card" onclick="toggleService(this)">
+              <div class="service-icon2">✨</div>
+              <div class="service-name">Full Spa</div>
+              <div class="service-price">₹900</div>
+            </div>
+          </div>
+        </div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label">Date <span>*</span></label>
+            <input type="date" class="form-input" id="groom-date"/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Time <span>*</span></label>
+            <select class="form-select" id="groom-time">
+              <option>09:00 AM</option><option>10:00 AM</option>
+              <option>11:00 AM</option><option>02:00 PM</option>
+              <option>03:00 PM</option><option>04:00 PM</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Notes</label>
+          <textarea class="form-textarea" placeholder="Any special instructions…" id="groom-notes"></textarea>
+        </div>
+        <button class="btn btn-primary requires-auth" style="width:100%;" onclick="requireAuth('book grooming',bookGrooming)">📅 Book Session</button>
+      </div>
+    </div>
+
+    <!-- Grooming History -->
+    <div class="section-card">
+      <div class="section-head"><span class="section-title">📜 Grooming History</span></div>
+      <div class="section-body">
+        <div id="groom-history"><!-- JS --></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════
+     REMINDERS
+════════════════════════════════════════ -->
+<div class="page" id="page-reminders">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Reminders</h1>
+      <p class="page-sub">Never miss a medication, vaccine, or vet visit.</p>
+    </div>
+    <div class="header-actions page-toolbar">
+      <input class="mini-input" type="text" placeholder="Search reminders…" id="rem-search" oninput="renderReminders()"/>
+      <select class="mini-select" id="rem-sort" onchange="renderReminders()">
+        <option value="date">Sort: Date</option>
+        <option value="pet">Sort: Pet</option>
+        <option value="status">Sort: Status</option>
+      </select>
+      <button class="btn btn-primary requires-auth" onclick="requireAuth('add a reminder',()=>openModal('addReminderModal'))">+ Add Reminder</button>
+    </div>
+  </div>
+
+  <div class="section-card">
+    <div class="section-body">
+      <div id="reminders-list"><!-- JS --></div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════
+     NOTIFICATIONS
+════════════════════════════════════════ -->
+<div class="page" id="page-notifications">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Notification Center</h1>
+      <p class="page-sub">Vaccines, appointments, and reminders that need attention.</p>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-ghost btn-sm" onclick="markNotificationsRead()">Mark all read</button>
+    </div>
+  </div>
+  <div class="section-card">
+    <div class="section-body">
+      <div id="notifications-list"><!-- JS --></div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════
+     ACTIVITY
+════════════════════════════════════════ -->
+<div class="page" id="page-activity">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Activity History</h1>
+      <p class="page-sub">A local audit trail of what changed in this app session.</p>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-ghost btn-sm" onclick="clearActivityHistory()">Clear history</button>
+    </div>
+  </div>
+  <div class="section-card">
+    <div class="section-body">
+      <div id="activity-list"><!-- JS --></div>
+    </div>
+  </div>
+</div>
+
+</main><!-- end .main -->
+
+<!-- ══════════════════════════════════
+     MODALS
+══════════════════════════════════ -->
+
+<!-- ADD PET MODAL -->
+<div class="modal-overlay" id="addPetModal">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">🐾 Add New Pet</span>
+      <button class="modal-close" onclick="closeModal('addPetModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="form-label">Pet Name <span>*</span></label>
+        <input type="text" class="form-input" id="new-pet-name" placeholder="e.g. Rocky"/>
+      </div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label">Species <span>*</span></label>
+          <select class="form-select" id="new-pet-species">
+            <option value="">— Select —</option>
+            <option>🐕 Dog</option><option>🐈 Cat</option>
+            <option>🐇 Rabbit</option><option>🐦 Bird</option>
+            <option>🐠 Fish</option><option>🐹 Hamster</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Breed</label>
+          <input type="text" class="form-input" id="new-pet-breed" placeholder="e.g. Labrador"/>
+        </div>
+      </div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label">Date of Birth <span>*</span></label>
+          <input type="date" class="form-input" id="new-pet-dob"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Gender</label>
+          <select class="form-select" id="new-pet-gender">
+            <option>Male</option><option>Female</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label">Weight (kg)</label>
+          <input type="number" class="form-input" id="new-pet-weight" placeholder="e.g. 12.5" step="0.1"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Color/Markings</label>
+          <input type="text" class="form-input" id="new-pet-color" placeholder="e.g. Golden brown"/>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Microchip ID</label>
+        <input type="text" class="form-input" id="new-pet-chip" placeholder="e.g. 9001234567890"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Medical Notes</label>
+        <textarea class="form-textarea" id="new-pet-notes" placeholder="Allergies, conditions, special needs…"></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('addPetModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="addPet()">Add Pet 🐾</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADD APPOINTMENT MODAL -->
+<div class="modal-overlay" id="addApptModal">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">📅 Book Appointment</span>
+      <button class="modal-close" onclick="closeModal('addApptModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label">Pet <span>*</span></label>
+          <select class="form-select" id="appt-pet"></select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Type <span>*</span></label>
+          <select class="form-select" id="appt-type">
+            <option>🏥 Vet Visit</option>
+            <option>✂️ Grooming</option>
+            <option>💉 Vaccination</option>
+            <option>🔬 Lab Test</option>
+            <option>🦷 Dental</option>
+            <option>📋 Checkup</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Appointment Title <span>*</span></label>
+        <input type="text" class="form-input" id="appt-title" placeholder="e.g. Annual health checkup"/>
+      </div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label">Date <span>*</span></label>
+          <input type="date" class="form-input" id="appt-date"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Time <span>*</span></label>
+          <input type="time" class="form-input" id="appt-time"/>
+        </div>
+      </div>
+
+      <!-- Vet Selection -->
+      <div class="form-group">
+        <label class="form-label">Select Vet / Clinic</label>
+        <div id="vet-selector">
+          <div class="vet-card sel" onclick="selectVet(this)">
+            <div class="vet-avatar">👨‍⚕️</div>
+            <div>
+              <div class="vet-name">Dr. Arjun Sharma</div>
+              <div class="vet-spec">General Veterinarian · City Pet Clinic</div>
+              <div class="vet-rating">★ 4.9 · 2.3 km away</div>
+            </div>
+          </div>
+          <div class="vet-card" onclick="selectVet(this)">
+            <div class="vet-avatar">👩‍⚕️</div>
+            <div>
+              <div class="vet-name">Dr. Priya Nair</div>
+              <div class="vet-spec">Feline Specialist · PawCare Hospital</div>
+              <div class="vet-rating">★ 4.8 · 4.1 km away</div>
+            </div>
+          </div>
+          <div class="vet-card" onclick="selectVet(this)">
+            <div class="vet-avatar">🧑‍⚕️</div>
+            <div>
+              <div class="vet-name">Dr. Rohan Mehta</div>
+              <div class="vet-spec">Surgery & Ortho · Animal Care Centre</div>
+              <div class="vet-rating">★ 4.7 · 6.8 km away</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Reason / Notes</label>
+        <textarea class="form-textarea" id="appt-notes" placeholder="Describe symptoms or reason for visit…"></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('addApptModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="addAppointment()">Book Appointment</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADD VACCINATION MODAL -->
+<div class="modal-overlay" id="addVaxModal">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">💉 Log Vaccination</span>
+      <button class="modal-close" onclick="closeModal('addVaxModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label">Pet <span>*</span></label>
+          <select class="form-select" id="vax-pet"></select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Vaccine Name <span>*</span></label>
+          <select class="form-select" id="vax-name">
+            <option>Rabies</option><option>Distemper (DHPP)</option>
+            <option>Parvovirus</option><option>Bordetella</option>
+            <option>Leptospirosis</option><option>Feline Leukemia</option>
+            <option>FVRCP</option><option>Other</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label">Date Given <span>*</span></label>
+          <input type="date" class="form-input" id="vax-date"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Next Due Date</label>
+          <input type="date" class="form-input" id="vax-next"/>
+        </div>
+      </div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label">Vet / Clinic</label>
+          <input type="text" class="form-input" id="vax-vet" placeholder="Dr. Arjun Sharma"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Batch Number</label>
+          <input type="text" class="form-input" id="vax-batch" placeholder="e.g. LOT-2024-7B"/>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Side Effects / Notes</label>
+        <textarea class="form-textarea" id="vax-notes" placeholder="Any reactions or additional notes…"></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('addVaxModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="addVaccination()">Save Record 💉</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADD HEALTH RECORD MODAL -->
+<div class="modal-overlay" id="addHealthModal">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">📋 Add Health Record</span>
+      <button class="modal-close" onclick="closeModal('addHealthModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label">Pet <span>*</span></label>
+          <select class="form-select" id="health-pet"></select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Record Type <span>*</span></label>
+          <select class="form-select" id="health-type">
+            <option>Checkup</option><option>Treatment</option>
+            <option>Surgery</option><option>Lab Test</option>
+            <option>Prescription</option><option>Emergency</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label">Date <span>*</span></label>
+          <input type="date" class="form-input" id="health-date"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Vet Name</label>
+          <input type="text" class="form-input" id="health-vet" placeholder="Dr. Name"/>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Description <span>*</span></label>
+        <textarea class="form-textarea" id="health-desc" placeholder="Describe the visit, findings, or treatment…"></textarea>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Prescription / Medication</label>
+        <input type="text" class="form-input" id="health-meds" placeholder="e.g. Amoxicillin 250mg — 7 days"/>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('addHealthModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="addHealthRecord()">Save Record</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADD VITAL MODAL -->
+<div class="modal-overlay" id="addVitalModal">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">📊 Log Vitals</span>
+      <button class="modal-close" onclick="closeModal('addVitalModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label">Pet <span>*</span></label>
+          <select class="form-select" id="vital-pet"></select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Date <span>*</span></label>
+          <input type="date" class="form-input" id="vital-date"/>
+        </div>
+      </div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label">Weight (kg)</label>
+          <input type="number" class="form-input" id="vital-weight" placeholder="12.5" step="0.1"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Temperature (°C)</label>
+          <input type="number" class="form-input" id="vital-temp" placeholder="38.5" step="0.1"/>
+        </div>
+      </div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label">Heart Rate (bpm)</label>
+          <input type="number" class="form-input" id="vital-hr" placeholder="80"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Notes</label>
+          <input type="text" class="form-input" id="vital-notes" placeholder="Any observations…"/>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('addVitalModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="addVital()">Save Vitals</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADD REMINDER MODAL -->
+<div class="modal-overlay" id="addReminderModal">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">🔔 Set Reminder</span>
+      <button class="modal-close" onclick="closeModal('addReminderModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label">Pet <span>*</span></label>
+          <select class="form-select" id="rem-pet"></select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Category <span>*</span></label>
+          <select class="form-select" id="rem-cat">
+            <option>💊 Medication</option><option>💉 Vaccine</option>
+            <option>🏥 Vet Visit</option><option>✂️ Grooming</option>
+            <option>🦴 Diet / Feeding</option><option>🚿 Bath</option>
+            <option>📋 Other</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Reminder Title <span>*</span></label>
+        <input type="text" class="form-input" id="rem-title" placeholder="e.g. Give flea medicine"/>
+      </div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label">Date <span>*</span></label>
+          <input type="date" class="form-input" id="rem-date"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Repeat</label>
+          <select class="form-select" id="rem-repeat">
+            <option>None</option><option>Daily</option><option>Weekly</option>
+            <option>Monthly</option><option>Yearly</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Notes</label>
+        <textarea class="form-textarea" id="rem-notes" placeholder="Additional details…"></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('addReminderModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="addReminder()">Set Reminder 🔔</button>
+    </div>
+  </div>
+</div>
+
+<!-- PET DETAIL MODAL -->
+<div class="modal-overlay" id="petDetailModal">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title" id="pet-detail-title">Pet Profile</span>
+      <button class="modal-close" onclick="closeModal('petDetailModal')">✕</button>
+    </div>
+    <div class="modal-body" id="pet-detail-body"></div>
+    <div class="modal-footer">
+      <button class="btn btn-danger btn-sm requires-auth" id="pet-detail-delete">🗑 Delete Pet</button>
+      <button class="btn btn-ghost" onclick="closeModal('petDetailModal')">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- AUTH PROMPT MODAL -->
+<div class="modal-overlay" id="authPromptModal">
+  <div class="modal" style="width:520px;">
+    <div class="modal-header">
+      <span class="modal-title">🔐 Sign in required</span>
+      <button class="modal-close" onclick="closeModal('authPromptModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <p style="font-size:14px;line-height:1.7;color:var(--slate3);">You can browse the dashboard as a guest, but <strong id="auth-action-label">this action</strong> needs a login so the booking and records are saved to your session.</p>
+      <div class="auth-mini">
+        <span class="badge badge-teal">Guest browsing enabled</span>
+        <span class="badge badge-violet">Login only for saves</span>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('authPromptModal')">Not now</button>
+      <button class="btn btn-primary" onclick="openAuthScreen('login')">Go to login</button>
+    </div>
+  </div>
+</div>
+
+<!-- FORGOT PASSWORD MODAL -->
+<div class="modal-overlay" id="forgotPasswordModal">
+  <div class="modal" style="width:560px;">
+    <div class="modal-header">
+      <span class="modal-title">🔑 Reset Password</span>
+      <button class="modal-close" onclick="closeModal('forgotPasswordModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="form-label">Account Email</label>
+        <input class="form-input" id="reset-email" type="email" placeholder="you@example.com" autocomplete="email"/>
+      </div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label">New Password</label>
+          <input class="form-input" id="reset-password" type="password" placeholder="Create a new password" autocomplete="new-password"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Confirm Password</label>
+          <input class="form-input" id="reset-password-confirm" type="password" placeholder="Repeat new password" autocomplete="new-password"/>
+        </div>
+      </div>
+      <div class="auth-mini">
+        <span class="badge badge-amber">Frontend only</span>
+        <span class="badge badge-sky">Updates local saved login</span>
+      </div>
+      <div class="profile-note">This changes the password stored in this browser only. There is no backend account recovery here.</div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('forgotPasswordModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="resetPassword()">Update Password</button>
+    </div>
+  </div>
+</div>
+
+<!-- PROFILE SETTINGS MODAL -->
+<div class="modal-overlay" id="profileSettingsModal">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">👤 Profile & Settings</span>
+      <button class="modal-close" onclick="closeModal('profileSettingsModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label">Full Name</label>
+          <input class="form-input" id="profile-name" type="text" placeholder="Your name"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Email</label>
+          <input class="form-input" id="profile-email" type="email" placeholder="you@example.com"/>
+        </div>
+      </div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label">Phone</label>
+          <input class="form-input" id="profile-phone" type="tel" placeholder="+91 98765 43210"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Default city</label>
+          <input class="form-input" id="profile-city" type="text" placeholder="Your city"/>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Notification preference</label>
+        <select class="form-select" id="profile-notify">
+          <option>Email + in-app</option>
+          <option>In-app only</option>
+          <option>SMS + in-app</option>
+          <option>None</option>
+        </select>
+      </div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label">Avatar Initial</label>
+          <input class="form-input" id="profile-avatar" type="text" maxlength="2" placeholder="S"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Theme</label>
+          <select class="form-select" id="profile-theme" onchange="applyTheme(this.value)">
+            <option value="default">Default</option>
+            <option value="ocean">Ocean</option>
+            <option value="warm">Warm</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Notes</label>
+        <textarea class="form-textarea" id="profile-notes" placeholder="Home vet preference, emergency contact, allergies, or special instructions…"></textarea>
+      </div>
+      <div class="profile-note">These settings are stored locally in this demo and are used to personalize the app experience.</div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('profileSettingsModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveProfileSettings()">Save Changes</button>
+    </div>
+  </div>
+</div>
+
+<!-- DATA TOOLS MODAL -->
+<div class="modal-overlay" id="dataToolsModal">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">⇅ Import / Export Data</span>
+      <button class="modal-close" onclick="closeModal('dataToolsModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="form-label">Backup / restore your pet care data</label>
+        <p class="profile-note">Download a formatted PDF report of your pet care records, or restore data from an existing backup.</p>
+      </div>
+      <div class="page-toolbar" style="margin-bottom:16px;">
+        <button class="btn btn-primary" type="button" onclick="exportDataPDF()">Download PDF</button>
+        <label class="btn btn-ghost" style="position:relative;overflow:hidden;cursor:pointer;">
+          Import Data
+          <input id="import-data-input" type="file" style="position:absolute;inset:0;opacity:0;cursor:pointer;" onchange="importDataFile(event)">
+        </label>
+      </div>
+      <div class="auth-mini">
+        <span class="badge badge-teal">Local persistence</span>
+        <span class="badge badge-amber">Includes care records</span>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('dataToolsModal')">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- MOBILE NAV -->
+<nav class="mobile-nav" aria-label="Mobile navigation">
+  <div class="mobile-nav-grid">
+    <button class="mobile-nav-btn active" data-page="dashboard" onclick="showPage('dashboard',document.querySelector('.nav-item'))"><span>🏠</span>Home</button>
+    <button class="mobile-nav-btn" data-page="pets" onclick="showPage('pets',document.querySelectorAll('.nav-item')[1])"><span>🐶</span>Pets</button>
+    <button class="mobile-nav-btn" data-page="appointments" onclick="showPage('appointments',document.querySelectorAll('.nav-item')[2])"><span>📅</span>Appts</button>
+    <button class="mobile-nav-btn" data-page="notifications" onclick="showPage('notifications',document.querySelectorAll('.nav-item')[6])"><span>🔔</span>Alerts</button>
+    <button class="mobile-nav-btn" data-page="activity" onclick="showPage('activity',document.querySelectorAll('.nav-item')[7])"><span>🕘</span>History</button>
+    <button class="mobile-nav-btn" onclick="toggleProfileMenu()"><span>👤</span>Profile</button>
+  </div>
+</nav>
+
+<!-- TOAST CONTAINER -->
+<div class="toast-container" id="toast-container"></div>
+
+<script src="pawkeep.js"></script>
+</body>
+</html>
