@@ -1,8 +1,8 @@
 // ══════════════════════════════════
 //  API CONFIGURATION
 // ══════════════════════════════════
+const API_BASE = 'https://pawkeep-backend.onrender.com/api';
 
- const API_BASE = 'https://pawkeep-backend.onrender.com/api';;
 
 function getToken() {
     return localStorage.getItem('pawkeepToken');
